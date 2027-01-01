@@ -90,6 +90,31 @@ docker compose up --build
 
 ---
 
+## Cloud Deployment (Vercel Frontend + Render/Railway Backend)
+
+Because this repository contains both `frontend/` (React + Vite) and `backend/` (Python FastAPI + NumPy/SciPy/Pandas/ReportLab/Matplotlib), deploy them as two connected services:
+
+### 1. Deploy the Backend (Render or Railway)
+**Option A — Render (`render.yaml` included):**
+1. Go to [render.com](https://render.com) → **New +** → **Blueprint** (or **Web Service**) and connect `chandu0222122/seismology`.
+2. If creating a Web Service manually, set:
+   - **Root Directory:** `backend`
+   - **Runtime:** `Python 3`
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+3. Once live, copy your backend URL (e.g. `https://seismopdf-backend.onrender.com`) and verify `https://<your-backend-url>/api/health`.
+
+**Option B — Railway:**
+1. Connect `chandu0222122/seismology` on [railway.app](https://railway.app), set Root Directory to `backend` (uses `backend/Dockerfile`), and generate a public domain.
+
+### 2. Deploy the Frontend (Vercel — `vercel.json` included)
+1. In Vercel → **Project Settings → Environment Variables**, add:
+   - `VITE_API_BASE` = `https://<your-backend-url>/api` *(for example `https://seismopdf-backend.onrender.com/api`)*
+2. Root `vercel.json` automatically builds `frontend/` and outputs `frontend/dist` (or you can set **Root Directory** to `frontend` with Framework Preset **Vite**).
+3. Trigger a **Redeploy** in Vercel after setting `VITE_API_BASE`.
+
+---
+
 ## Automated Validation Tests
 
 Run the pytest suite (includes Baker 2013 Chapter 2 Table 2.1 validation, boundary checks, Haversine filtering, parser tests, non-$M_w$ scale rejection, empty datasets, and full API end-to-end tests):

@@ -12,6 +12,15 @@ export const API_BASE =
 
 async function handleResponse(res) {
   if (!res.ok) {
+    if (
+      (res.status === 404 || res.status === 405) &&
+      !import.meta.env.DEV &&
+      !import.meta.env.VITE_API_BASE
+    ) {
+      throw new Error(
+        'Backend API is not connected (VITE_API_BASE is not set). Deploy backend/ on Render, add VITE_API_BASE=https://<your-render-url>/api in Vercel Environment Variables, and redeploy.'
+      );
+    }
     let message = `Request failed (${res.status})`;
     try {
       const errData = await res.json();
